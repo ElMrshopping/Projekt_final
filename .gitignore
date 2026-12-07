@@ -5,10 +5,7 @@ target/
 .kotlin
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -35,18 +32,15 @@ build/
 ### VS Code ###
 .vscode/
 
-### Mac OS ###
+### macOS ###
 .DS_Store
 
-
-#Remove this File
-org.example.Depot_recurecu6279.pdf
-
-#db.proprieties
+### Local DB Config & Data ###
 src/main/resources/db.properties
-
-#Database
-ATMdb.db
+*.db
 ATMdb
-#Beleg
+
+### Generated PDF Receipts ###
 src/main/java/org/example/Depot_recu/*.pdf
+src/main/java/org/example/Depot_Recu/*.pdf
+receipts/*.pdf

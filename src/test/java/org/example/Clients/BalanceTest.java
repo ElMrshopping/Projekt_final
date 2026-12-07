@@ -12,7 +12,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -27,21 +28,32 @@ class BalanceTest {
     @Mock
     ResultSet resultSet;
 
-     Balance balance;
+    Balance balance;
+
     @BeforeEach
     void setUp() {
-        balance = new Balance(connection  , verification);
+        balance = new Balance(connection, verification);
     }
 
     @Test
-    void checksolde() throws SQLException {
+    void checksolde_whenIbanValid_returnsTrue() throws SQLException {
         when(connection.prepareStatement(anyString())).thenReturn(preparedStatement);
         when(preparedStatement.executeQuery()).thenReturn(resultSet);
         when(resultSet.next()).thenReturn(true);
-
+        when(resultSet.getInt("solde")).thenReturn(1500);
         when(verification.verifyIban("DE32747874344318304637")).thenReturn(true);
+
         boolean result = balance.checksolde("DE32747874344318304637");
         assertTrue(result);
-        verify(connection , times(1)).prepareStatement(anyString());
+        verify(connection, times(1)).prepareStatement(anyString());
+    }
+
+    @Test
+    void checksolde_whenIbanInvalid_returnsFalse() throws SQLException {
+        when(verification.verifyIban("INVALID")).thenReturn(false);
+
+        boolean result = balance.checksolde("INVALID");
+        assertFalse(result);
+        verify(connection, never()).prepareStatement(anyString());
     }
 }

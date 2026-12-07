@@ -1,7 +1,19 @@
-CREATE TABLE IF NOT EXISTS Client(
-                    pin VARCHAR(255) PRIMARY KEY NOT NULL,
-                    nom varchar(255) NOT NULL,
-                    prenom varchar(255) NOT NULL,
-                    email varchar(255) NOT NULL ,
-                    telephone char(16) NOT NULL ,
-                    date_naissance TEXT NOT NULL );
+CREATE TABLE IF NOT EXISTS Client (
+    pin VARCHAR(255) PRIMARY KEY NOT NULL,
+    nom VARCHAR(255) NOT NULL,
+    prenom VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    telephone CHAR(16) NOT NULL,
+    date_naissance TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Compte (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    iban VARCHAR(22) NOT NULL UNIQUE,
+    solde BIGINT DEFAULT 0,
+    type VARCHAR(255) NOT NULL,
+    block BOOLEAN DEFAULT false,
+    created_at TEXT NOT NULL,
+    pin_client VARCHAR(255) NOT NULL,
+    FOREIGN KEY (pin_client) REFERENCES Client(pin) ON DELETE CASCADE
+);

@@ -23,26 +23,32 @@ public class Withdrawal {
     }
 
     public boolean retrait(String iban, String pin) {
-        boolean resultVerification = verification.verifyPinWithiban(iban, pin);
-        if (connection != null) {
-            if (resultVerification) {
-                Scanner sc = new Scanner(System.in);
-                System.out.println("Wie viel wollen Sie auszahlen ?");
-                int montant = sc.nextInt();
-                if (verification.verifySoldo(montant, iban)) {
-                    String sql = "UPDATE Compte SET solde = solde - ? WHERE iban = ?";
-                    try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                        statement.setInt(1, montant);
-                        statement.setString(2, iban);
-                        statement.executeUpdate();
-                        return true;
-                    } catch (SQLException e) {
-                        System.out.println(e.getMessage());
-                    }
-                }
-            }
-        }
-        return false;
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Wie viel möchten Sie auszahlen?");
+        int montant = sc.nextInt();
+        return retrait(iban, pin, montant);
     }
 
+    public boolean retrait(String iban, String pin, int montant) {
+        if (connection == null || montant <= 0) {
+            return false;
+        }
+        if (!verification.verifyPinWithiban(iban, pin)) {
+            return false;
+        }
+        if (!verification.verifySoldo(montant, iban)) {
+            return false;
+        }
+
+        String sql = "UPDATE Compte SET solde = solde - ? WHERE iban = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, montant);
+            statement.setString(2, iban);
+            statement.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            return false;
+        }
+    }
 }

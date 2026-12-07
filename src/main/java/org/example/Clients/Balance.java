@@ -23,25 +23,23 @@ public class Balance {
     }
 
     public boolean checksolde(String iban) {
-        if (connection != null) {
-            boolean verifcation_check = verification.verifyIban(iban);
-            if (verifcation_check) {
-                String sql = "SELECT solde FROM Compte WHERE iban = ?";
-                try {
-                    PreparedStatement preparedStatement = connection.prepareStatement(sql);
-                    preparedStatement.setString(1, iban);
-                    ResultSet resultSet = preparedStatement.executeQuery();
-                    if (resultSet.next()) {
-                        int solde = resultSet.getInt("solde");
-                        System.out.println("Aktuel Soldo :" + solde);
-                    }
-                } catch (SQLException e) {
-                    System.out.println(e.getMessage());
-                }
-            }
-            return true;
-        } else {
+        if (connection == null || !verification.verifyIban(iban)) {
+            System.out.println("Ungültige IBAN oder fehlende Datenbankverbindung.");
             return false;
         }
+        String sql = "SELECT solde FROM Compte WHERE iban = ?";
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            preparedStatement.setString(1, iban);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    int solde = resultSet.getInt("solde");
+                    System.out.println("Aktueller Kontostand: " + solde + " EUR");
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+        return false;
     }
 }
